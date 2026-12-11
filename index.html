@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="CYBER LOCK - The Mathematical Hacking Simulation. เกมการศึกษาเรื่องแฟกทอเรียลและการเรียงสับเปลี่ยน">
+  <meta name="theme-color" content="#080B10">
+  <title>CYBER LOCK — The Mathematical Hacking Simulation</title>
+  <link rel="icon" type="image/svg+xml" href="assets/icons/favicon.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <noscript><p style="padding:24px;color:#FF405A;font-family:monospace">CYBER LOCK ต้องเปิดใช้ JavaScript / requires JavaScript.</p></noscript>
+
+  <!-- ===== GLOBAL BACKGROUND LAYERS ===== -->
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-scanlines" aria-hidden="true"></div>
+
+  <!-- ===== GLOBAL HUD (hidden on splash) ===== -->
+  <header id="hud" class="hud is-hidden">
+    <button class="hud-brand" data-nav="main-menu" aria-label="กลับเมนูหลัก">CYBER<span>LOCK</span></button>
+    <div class="hud-stats">
+      <span class="hud-chip">LV <strong id="hud-level">1</strong></span>
+      <span class="hud-chip">XP <strong id="hud-xp">0</strong></span>
+      <div class="xp-bar" aria-hidden="true"><div id="hud-xp-fill" class="xp-bar-fill"></div></div>
+    </div>
+    <button id="btn-sound" class="icon-btn" aria-label="เปิด/ปิดเสียง" aria-pressed="true">♪</button>
+  </header>
+
+  <main id="app">
+
+    <!-- 01 SPLASH SCREEN -->
+    <section id="splash" class="screen is-active" data-screen="splash">
+      <div class="splash-core">
+        <div class="digital-lock" aria-hidden="true">
+          <div class="lock-ring ring-1"></div>
+          <div class="lock-ring ring-2"></div>
+          <div class="lock-ring ring-3"></div>
+          <div class="lock-icon">🔒</div>
+        </div>
+        <h1 class="game-title glitch" data-text="CYBER LOCK">CYBER LOCK</h1>
+        <p class="game-subtitle">THE MATHEMATICAL HACKING SIMULATION</p>
+        <div class="loader" role="progressbar" aria-label="กำลังโหลดระบบ" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div id="loader-fill" class="loader-fill"></div>
+        </div>
+        <p id="loader-text" class="terminal-line">INITIALIZING SYSTEM...</p>
+        <button id="btn-start" class="btn btn-primary" data-nav="main-menu">▶ PRESS START</button>
+        <p class="slogan">"THINK. CALCULATE. UNLOCK."</p>
+      </div>
+    </section>
+
+    <!-- 02 MAIN MENU -->
+    <section id="main-menu" class="screen" data-screen="main-menu">
+      <div class="panel panel-center">
+        <h2 class="screen-title">MAIN MENU</h2>
+        <p class="screen-sub">ยินดีต้อนรับ, <span id="menu-player-name">AGENT</span></p>
+        <nav class="menu-list" aria-label="เมนูหลัก">
+          <button class="btn btn-primary" id="btn-continue" data-nav="mission-select">▶ เริ่ม / เล่นต่อ (START MISSION)</button>
+          <button class="btn" data-nav="learning-center">📘 ศูนย์การเรียนรู้ (LEARNING CENTER)</button>
+          <button class="btn" data-nav="ai-mentor">🤖 ปรึกษา NEXUS (AI MENTOR)</button>
+          <button class="btn" data-nav="player-profile">👤 โปรไฟล์ผู้เล่น (PROFILE)</button>
+          <button class="btn" data-nav="achievements">🏅 เหรียญรางวัล (ACHIEVEMENTS)</button>
+          <button class="btn" data-nav="settings">⚙ ตั้งค่า (SETTINGS)</button>
+        </nav>
+      </div>
+    </section>
+
+    <!-- 03 PLAYER PROFILE -->
+    <section id="player-profile" class="screen" data-screen="player-profile">
+      <div class="panel">
+        <h2 class="screen-title">PLAYER PROFILE</h2>
+        <div class="profile-grid">
+          <div class="avatar" aria-hidden="true">👾</div>
+          <div class="profile-info">
+            <label for="input-player-name" class="field-label">CODENAME / ชื่อผู้เล่น</label>
+            <input id="input-player-name" class="input" type="text" maxlength="16" placeholder="ใส่ชื่อของคุณ" autocomplete="off">
+            <button id="btn-save-name" class="btn btn-small">บันทึกชื่อ</button>
+            <p id="profile-name-msg" class="form-msg" role="status"></p>
+          </div>
+        </div>
+        <ul class="stat-list">
+          <li>ฉายา (TITLE): <strong id="profile-title">ROOKIE HACKER</strong></li>
+          <li>LEVEL: <strong id="profile-level">1</strong></li>
+          <li>XP รวม: <strong id="profile-xp">0</strong></li>
+          <li>ภารกิจที่ผ่าน: <strong id="profile-missions">0 / 4</strong></li>
+          <li>เหรียญที่ได้: <strong id="profile-badges">0 / 5</strong></li>
+        </ul>
+        <div class="nav-row">
+          <button class="btn" data-nav="main-menu">← กลับเมนู</button>
+          <button class="btn" data-nav="achievements">ดูเหรียญรางวัล →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04 MISSION SELECTION -->
+    <section id="mission-select" class="screen" data-screen="mission-select">
+      <div class="panel panel-wide">
+        <h2 class="screen-title">MISSION SELECTION</h2>
+        <p class="screen-sub">เลือกภารกิจ — ผ่านด่านก่อนหน้าเพื่อปลดล็อกด่านถัดไป</p>
+        <div id="mission-grid" class="mission-grid">
+          <article class="mission-card" data-mission="1">
+            <span class="mission-lv">LEVEL 01 · BEGINNER</span>
+            <h3>THE FIRST ACCESS</h3>
+            <p>หลักการนับเบื้องต้น และแฟกทอเรียล n!</p>
+            <span class="mission-status" data-status-for="1">UNLOCKED</span>
+            <button class="btn btn-small" data-start-mission="1">เข้าสู่ภารกิจ</button>
+          </article>
+          <article class="mission-card is-locked" data-mission="2">
+            <span class="mission-lv">LEVEL 02 · INTERMEDIATE</span>
+            <h3>PERMUTATION PROTOCOL</h3>
+            <p>การเรียงสับเปลี่ยน และสูตร P(n,r)</p>
+            <span class="mission-status" data-status-for="2">LOCKED</span>
+            <button class="btn btn-small" data-start-mission="2">เข้าสู่ภารกิจ</button>
+          </article>
+          <article class="mission-card is-locked" data-mission="3">
+            <span class="mission-lv">LEVEL 03 · ADVANCED</span>
+            <h3>HIDDEN PATTERN</h3>
+            <p>วิเคราะห์โจทย์ แยกเงื่อนไข หลายขั้นตอน</p>
+            <span class="mission-status" data-status-for="3">LOCKED</span>
+            <button class="btn btn-small" data-start-mission="3">เข้าสู่ภารกิจ</button>
+          </article>
+          <article class="mission-card is-locked" data-mission="4">
+            <span class="mission-lv">LEVEL 04 · MASTER</span>
+            <h3>FINAL SYSTEM</h3>
+            <p>โจทย์ประยุกต์ขั้นสูงรวมทุกเนื้อหา</p>
+            <span class="mission-status" data-status-for="4">LOCKED</span>
+            <button class="btn btn-small" data-start-mission="4">เข้าสู่ภารกิจ</button>
+          </article>
+        </div>
+        <div class="nav-row">
+          <button class="btn" data-nav="main-menu">← กลับเมนู</button>
+          <button class="btn" data-nav="learning-center">ศูนย์การเรียนรู้ →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05 LEARNING CENTER -->
+    <section id="learning-center" class="screen" data-screen="learning-center">
+      <div class="panel panel-wide">
+        <h2 class="screen-title">LEARNING CENTER</h2>
+        <div class="tab-row" role="tablist">
+          <button class="tab is-active" role="tab" data-lesson="1">1 · แฟกทอเรียล</button>
+          <button class="tab" role="tab" data-lesson="2">2 · P(n,r)</button>
+          <button class="tab" role="tab" data-lesson="3">3 · วิเคราะห์เงื่อนไข</button>
+          <button class="tab" role="tab" data-lesson="4">4 · โจทย์ประยุกต์</button>
+        </div>
+        <div id="lesson-content" class="lesson-content" aria-live="polite">
+          <!-- เนื้อหาบทเรียนจะถูกเติมใน PHASE 5 -->
+          <p class="terminal-line">เลือกบทเรียนจากแท็บด้านบน</p>
+        </div>
+        <div class="nav-row">
+          <button class="btn" data-nav="main-menu">← กลับเมนู</button>
+          <button class="btn" data-nav="ai-mentor">ถาม NEXUS →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 06 AI MENTOR -->
+    <section id="ai-mentor" class="screen" data-screen="ai-mentor">
+      <div class="panel panel-wide">
+        <h2 class="screen-title">AI MENTOR · NEXUS</h2>
+        <div class="mentor-layout">
+          <div class="nexus-avatar" aria-hidden="true"><div class="nexus-eye"></div></div>
+          <div class="chat-box">
+            <div id="chat-log" class="chat-log" aria-live="polite"></div>
+            <div id="chat-quick" class="chat-quick"></div>
+            <form id="chat-form" class="chat-form" autocomplete="off">
+              <label for="chat-input" class="sr-only">พิมพ์ข้อความถึง NEXUS</label>
+              <input id="chat-input" class="input" type="text" placeholder="ถาม NEXUS เช่น 5! คืออะไร">
+              <button type="submit" class="btn btn-small">ส่ง</button>
+            </form>
+          </div>
+        </div>
+        <div class="nav-row">
+          <button class="btn" data-nav="main-menu">← กลับเมนู</button>
+          <button class="btn is-hidden" id="btn-mentor-return">↩ กลับไปภารกิจ</button>
+          <button class="btn" data-nav="learning-center">ศูนย์การเรียนรู้ →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 07 MISSION BRIEFING -->
+    <section id="mission-briefing" class="screen" data-screen="mission-briefing">
+      <div class="panel">
+        <span id="briefing-level" class="mission-lv">LEVEL 01</span>
+        <h2 id="briefing-title" class="screen-title">MISSION TITLE</h2>
+        <div class="briefing-box">
+          <div class="nexus-mini" aria-hidden="true">N</div>
+          <p id="briefing-text" class="typewriter">NEXUS: กำลังโหลดข้อมูลภารกิจ...</p>
+        </div>
+        <ul id="briefing-topics" class="topic-list"></ul>
+        <div class="nav-row">
+          <button class="btn" data-nav="mission-select">← เลือกภารกิจ</button>
+          <button class="btn" id="btn-briefing-learn" data-nav="learning-center">📘 ทบทวนบทเรียน</button>
+          <button class="btn btn-primary" id="btn-begin-mission">▶ เริ่มภารกิจ</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 08 MISSION TERMINAL -->
+    <section id="mission-terminal" class="screen" data-screen="mission-terminal">
+      <div class="panel panel-wide terminal">
+        <div class="terminal-head">
+          <span id="term-mission">MISSION</span>
+          <span id="term-progress">QUESTION 1 / 5</span>
+        </div>
+        <div class="terminal-body">
+          <p class="terminal-line">&gt; ACCESS TERMINAL: ONLINE</p>
+          <h3 id="question-text" class="question-text">โจทย์จะแสดงที่นี่</h3>
+          <div id="question-visual" class="question-visual" aria-hidden="true"></div>
+          <form id="answer-form" class="answer-form" autocomplete="off" novalidate>
+            <label for="answer-input" class="field-label">&gt; ใส่รหัสคำตอบ (ตัวเลข)</label>
+            <input id="answer-input" class="input input-code" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="_ _ _ _">
+            <div class="nav-row">
+              <button type="button" id="btn-hint" class="btn">💡 คำใบ้ (<span id="hint-count">0</span>/3)</button>
+              <button type="submit" id="btn-submit-answer" class="btn btn-primary">🔓 ส่งคำตอบ</button>
+            </div>
+          </form>
+          <div id="hint-box" class="hint-box is-hidden" role="status"></div>
+        </div>
+        <div class="nav-row">
+          <button class="btn btn-small" data-nav="ai-mentor">🤖 ถาม NEXUS</button>
+          <button class="btn btn-small" id="btn-exit-mission" data-nav="mission-select">✕ ออกจากภารกิจ</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 09 ANSWER FEEDBACK -->
+    <section id="answer-feedback" class="screen" data-screen="answer-feedback">
+      <div class="panel panel-center">
+        <div id="feedback-icon" class="feedback-icon" aria-hidden="true">✔</div>
+        <h2 id="feedback-title" class="screen-title">ACCESS GRANTED</h2>
+        <p id="feedback-message" class="screen-sub"></p>
+        <p id="feedback-xp" class="xp-gain"></p>
+        <div class="nav-row">
+          <button class="btn" id="btn-show-explain">📖 ดูวิธีคิดทีละขั้น</button>
+          <button class="btn btn-primary" id="btn-next-question">ข้อต่อไป →</button>
+          <button class="btn" id="btn-retry-question">↻ ลองอีกครั้ง</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10 STEP-BY-STEP EXPLANATION -->
+    <section id="explanation" class="screen" data-screen="explanation">
+      <div class="panel panel-wide">
+        <h2 class="screen-title">STEP-BY-STEP EXPLANATION</h2>
+        <p id="explain-question" class="question-text"></p>
+        <ol id="explain-steps" class="step-list">
+          <!-- STEP 1-7 ถูกสร้างจาก script.js -->
+        </ol>
+        <div class="nav-row">
+          <button class="btn" id="btn-explain-back">← กลับ</button>
+          <button class="btn" data-nav="ai-mentor">ถาม NEXUS</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11 UNLOCK ANIMATION -->
+    <section id="unlock-animation" class="screen" data-screen="unlock-animation">
+      <div class="panel panel-center">
+        <div class="vault" aria-hidden="true">
+          <div class="vault-door"><div class="vault-wheel">🔒</div></div>
+        </div>
+        <h2 class="screen-title glitch" data-text="SYSTEM UNLOCKING">SYSTEM UNLOCKING</h2>
+        <p id="unlock-text" class="terminal-line">&gt; DECRYPTING...</p>
+        <button class="btn btn-primary is-hidden" id="btn-unlock-continue">ต่อไป →</button>
+      </div>
+    </section>
+
+    <!-- 12 MISSION SUCCESS -->
+    <section id="mission-success" class="screen" data-screen="mission-success">
+      <div class="panel panel-center">
+        <h2 class="screen-title">MISSION COMPLETE</h2>
+        <p id="success-mission" class="screen-sub"></p>
+        <div class="reward-box">
+          <p>XP ที่ได้รับ: <strong id="success-xp">0</strong></p>
+          <p>ตอบถูกครั้งแรกโดยไม่ใช้คำใบ้: <strong id="success-clean">0</strong></p>
+          <p>เหรียญใหม่: <strong id="success-badge">-</strong></p>
+        </div>
+        <p id="success-nexus" class="typewriter"></p>
+        <div class="nav-row">
+          <button class="btn" data-nav="mission-select">เลือกภารกิจ</button>
+          <button class="btn btn-primary" id="btn-success-next">ภารกิจถัดไป →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 13 ACHIEVEMENT SCREEN -->
+    <section id="achievements" class="screen" data-screen="achievements">
+      <div class="panel panel-wide">
+        <h2 class="screen-title">ACHIEVEMENTS</h2>
+        <div id="badge-grid" class="badge-grid">
+          <div class="badge is-locked" data-badge="first-access"><span class="badge-icon">🔑</span><strong>FIRST ACCESS</strong><small>ผ่านภารกิจที่ 1</small></div>
+          <div class="badge is-locked" data-badge="factorial-expert"><span class="badge-icon">❗</span><strong>FACTORIAL EXPERT</strong><small>ผ่านภารกิจที่ 1 โดยตอบถูกครบ</small></div>
+          <div class="badge is-locked" data-badge="permutation-pro"><span class="badge-icon">🔀</span><strong>PERMUTATION PRO</strong><small>ผ่านภารกิจที่ 2</small></div>
+          <div class="badge is-locked" data-badge="master-analyst"><span class="badge-icon">🧠</span><strong>MASTER ANALYST</strong><small>ผ่านภารกิจที่ 3</small></div>
+          <div class="badge is-locked" data-badge="cyber-lock-master"><span class="badge-icon">👑</span><strong>CYBER LOCK MASTER</strong><small>ผ่านครบทั้ง 4 ภารกิจ</small></div>
+        </div>
+        <div class="nav-row">
+          <button class="btn" data-nav="main-menu">← กลับเมนู</button>
+          <button class="btn" data-nav="player-profile">โปรไฟล์ →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 14 FINAL RESULT -->
+    <section id="final-result" class="screen" data-screen="final-result">
+      <div class="panel panel-center">
+        <h2 class="screen-title glitch" data-text="CYBER LOCK MASTER">CYBER LOCK MASTER</h2>
+        <p class="screen-sub">ระบบทั้งหมดถูกปลดล็อกแล้ว</p>
+        <div class="reward-box">
+          <p>ผู้เล่น: <strong id="final-name">AGENT</strong></p>
+          <p>XP รวม: <strong id="final-xp">0</strong></p>
+          <p>LEVEL: <strong id="final-level">1</strong></p>
+          <p>เหรียญ: <strong id="final-badges">0 / 5</strong></p>
+        </div>
+        <p id="final-nexus" class="typewriter"></p>
+        <div class="nav-row">
+          <button class="btn" data-nav="achievements">🏅 เหรียญรางวัล</button>
+          <button class="btn btn-primary" data-nav="main-menu">เมนูหลัก</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 15 SETTINGS -->
+    <section id="settings" class="screen" data-screen="settings">
+      <div class="panel">
+        <h2 class="screen-title">SETTINGS</h2>
+        <div class="setting-row">
+          <label for="toggle-music">เพลงพื้นหลัง (Music)</label>
+          <input id="toggle-music" type="checkbox" checked>
+        </div>
+        <div class="setting-row">
+          <label for="toggle-sfx">เสียงเอฟเฟกต์ (SFX)</label>
+          <input id="toggle-sfx" type="checkbox" checked>
+        </div>
+        <div class="setting-row">
+          <label for="volume-range">ระดับเสียง (Volume)</label>
+          <input id="volume-range" type="range" min="0" max="100" value="60">
+        </div>
+        <div class="setting-row">
+          <label for="select-lang">ภาษา NEXUS</label>
+          <select id="select-lang" class="input">
+            <option value="th">ไทย</option>
+            <option value="en">English</option>
+          </select>
+        </div>
+        <div class="setting-row">
+          <span>รีเซ็ตความคืบหน้า</span>
+          <button id="btn-reset" class="btn btn-danger btn-small">RESET DATA</button>
+        </div>
+        <div class="nav-row">
+          <button class="btn" data-nav="main-menu">← กลับเมนู</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===== MODAL (confirm reset etc.) ===== -->
+  <div id="modal" class="modal is-hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-box">
+      <h3 id="modal-title">CONFIRM</h3>
+      <p id="modal-message"></p>
+      <div class="nav-row">
+        <button class="btn" id="modal-cancel">ยกเลิก</button>
+        <button class="btn btn-danger" id="modal-ok">ยืนยัน</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== TOAST ===== -->
+  <div id="toast" class="toast is-hidden" role="status" aria-live="polite"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
